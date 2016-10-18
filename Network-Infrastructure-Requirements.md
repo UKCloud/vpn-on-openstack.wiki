@@ -16,3 +16,8 @@ If you have not already created these resources, we have also provided a sample 
 To deploy this template, you can pass the url directly into the OpenStack Horizon UI: https://raw.githubusercontent.com/UKCloud/vpn-on-openstack/master/infrastructure.yaml
 
 ![Infrastructure Stack](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/deploy-infrastructure-template.png)
+
+Alternatively, you can clone this repository locally and use the OpenStack CLI to create the stack with the following command:
+```
+openstack stack create --parameter flavor=t1.small --parameter image="CentOS 7" --wait -t infrastructure.yaml Infrastructure
+```
