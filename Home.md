@@ -35,9 +35,9 @@ parameters:
   internal_net_cidr: 192.168.1.0/24
   remote_net_cidr: 10.1.1.0/24
 ```
-where 'InternetGW' is the name of your router, 'Internal' is the name of your existing network, and internal_address is the address on your existing network that will be assigned to the LAN nic on the appliance.
+where `InternetGW` is the name of your router, `Internal` is the name of your existing network, and internal_address is the address on your existing network that will be assigned to the LAN interface on the appliance.
 
-_**Note that this HEAT template assumes that your VPN tunnel is only connecting to a single remote network. If you need to route to multiple remote networks, after completing the deployment you will need to follow a few more configuration steps.**_
+_**Note that this HEAT template assumes that your VPN tunnel is only connecting to a single remote network. If you need to route to multiple remote networks, after completing the deployment you will need to follow [a few more configuration steps](https://github.com/UKCloud/vpn-on-openstack/wiki/Tunnelling-Multiple-Remote-Networks).**_
 
 ### Launching The Stack
 Using the OpenStack CLI tools, the stack can be launched by running:
@@ -47,6 +47,8 @@ openstack stack create --enable-rollback -t pfsense.yaml -e properties.yaml --wa
 The stack can also be launch through the Horizon Web UI by selecting the pfsense.yaml and properties.yaml files appropriately when prompted.
 ![Network Architecture](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/deploy-vpn-template.png)
 
+***
+
 ## Further Configuration
 Once the HEAT template has finished deploying your vpn stack, you will need to connect to the pfSense appliance in order to configure the IPSEC Tunnel. While some configuration can be performed through the OpenStack console, or an SSH connection to the appliance, most configuration is via it's web UI. The pfSense UI only listens on it's LAN interface, so it cannot be used directly via the internet-facing floating IP address on it's WAN interface.
 
@@ -54,4 +56,46 @@ Connecting to the pfSense UI requires using SSH port forwarding to tunnel a conn
 ```
 ssh -i ~/.ssh/jumpbox.pem -l jumpboxuser -L 80:192.168.1.254:80 <jumpbox floating IP address>
 ```
-where `192.168.1.254` is the address allocated to the LAN interface of the appliance. If you are using a windows desktop, you may want to try [using PuTTY for the SSH port forwarding](https://github.com/UKCloud/vpn-on-openstack/wiki/Port-forwarding-in-putty).
+where `192.168.1.254` is the address allocated to the LAN interface of the appliance. If you are using a windows desktop, you may want to try [using PuTTY for the SSH port forwarding](https://github.com/UKCloud/vpn-on-openstack/wiki/Port-Forwarding-in-PuTTY).
+
+All being well, you should now be able to browse to [http://localhost/](http://localhost/) and get the pfSense Login Screen.
+
+![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-login.png)
+
+Login with username `admin` and if you are using the image provided by UKCloud, the password is set to `Password123#`
+
+### Setup a Static LAN Interface
+Once logged in, the first thing you will want to do is update the LAN interface configuration. While in the image, the interface is configured to use DHCP to bring the instance up for initial configuration, once you start adding static routes to the `internal` subnet in your project, you do not want the LAN interface to receive those routes via the DHCP configuration otherwise it will result in a routing loop and traffic will not be passed across the VPN to the remote network. Click on the `Interfaces > LAN` menu and update the following settings:
+* **IPv4 Configuration Type**: Static IPv4
+* **IPv4 Address**: 192.168.1.254 /24
+* **IPv4 Upstream gateway**: None
+
+Save the Settings to continue.
+
+### Setup your IPSEC Tunnel
+For the purpose of this example, we are assuming the following tunnel configuration. You will need to substitute your own values accordingly:
+```
+OpenStack Network          pfSense                           VPN Endpoint                 Remote Network
+-----------------          -------                           ------------                 --------------
+                       LAN: 192.168.1.254                    LAN: 10.1.1.1
+192.168.1.0/24 <-----> WAN: 172.16.1.XXX     <-------------> WAN: YYY.YYY.YYY.YYY <-----> 10.1.1.0/24
+                       Floating IP: XXX.XXX.XXX.XXX
+Pre-shared Key: D3v0psD3m0D3v0psD3m0D3v0psD3m0D3v0psD3m0
+```
+Click on the `VPN > IPsec` menu to take you to the IPsec Tunnels page, then click on the `Add P1` button to start configuring this endpoint of the tunnel.
+In the `Edit Phase 1` page you will need to set the following values:
+* **Remote Gateway**: YYY.YYY.YYY.YYY
+* **Description**: My VPN Connection
+* **My identifier**: `IP Address` XXX.XXX.XXX.XXX
+* **Peer identifier**: `IP Address` YYY.YYY.YYY.YYY
+* **Pre-Shared Key**: D3v0psD3m0D3v0psD3m0D3v0psD3m0D3v0psD3m0
+
+Save the settings. Now click the `Add P2` button to complete the rest of the tunnel configuration.
+In the `Edit Phase 2` page you will need to set the following values:
+* **Local Network**: LAN subnet
+* **NAT/BINAT translation**: None
+* **Remote Network**: `Network` 10.1.1.0 / 24
+* **Description**: My remote network
+
+Save the settings. You should now have a IPsec Tunnels page looking like this.
+![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-tunnels.png)
