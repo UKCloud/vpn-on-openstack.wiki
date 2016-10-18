@@ -18,4 +18,4 @@ This example configuration assumes that you have already deployed certain resour
 If you have not already deployed any resources in your project, have a [look here](https://github.com/UKCloud/vpn-on-openstack/wiki/Network-Infrastructure-Requirements) for details on how to get started.
 
 ## Launching the VPN Stack
-To
+![Network Architecture](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfSense-Architecture.png)
