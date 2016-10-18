@@ -64,7 +64,7 @@ All being well, you should now be able to browse to [http://localhost/](http://l
 
 Login with username `admin` and if you are using the image provided by UKCloud, the password is set to `Password123#`
 
-### Setup your IPSEC Tunnel
+### Setup your IPsec Tunnel
 For the purpose of this example, we are assuming the following tunnel configuration. You will need to substitute your own values accordingly:
 ```
 OpenStack Network          pfSense                           VPN Endpoint                 Remote Network
