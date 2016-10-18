@@ -99,3 +99,33 @@ In the `Edit Phase 2` page you will need to set the following values:
 
 Save the settings. You should now have a IPsec Tunnels page looking like this.
 ![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-tunnels.png)
+
+### pfSense Firewall Settings
+The default firewall rules allow outbound traffic from the `LAN` network. This is sufficient to allow the IPSEC tunnel to be established and to also allow traffic from our `internal` network to be routed across the tunnel, however you need to add a new firewall rule to allow returning traffic from the remote network to be routed back to the `LAN` network.
+
+Click on the `Firewall > Rules` menu and select the `IPsec` tab. For this example, since we are trusting all traffic from the `LAN` network to the remote network, we will just add a single rule to accept all traffic from the remote network back into the `LAN` network. In your environment, you will probably want to be more specific with your rule definitions.
+
+To add a new rule on the `IPsec` tab, click one of the `Add` buttons and set the following values:
+* **Action**: Pass
+* **Interface**: IPsec
+* **Protocol**: any
+* **Source**: `Network` 10.1.1.0 / 24
+* **Destination**: `LAN net`
+* **Description**: Allow all remote traffic
+
+Save the rule and you should have a screen showing the firewall rules like below:
+![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-rules.png)
+
+***
+
+## Configure the Other Endpoint
+At this point you now want to ensure that the other end of the VPN tunnel is also configured. If you are connecting two OpenStack projects, you could repeat these instructions to deploy another pfSense appliance into the remote project.
+
+Connecting an IPsec tunnel to a vShield Edge on a VDC in our Enterprise Compute environment can be problematic, since the Web UI does not set the local identifier correctly. You have to make use of a REST Client against the vCloud Director API to manually correct the tunnel configuration. The process is documented in a Knowledge Centre article available through the UKCloud Portal.
+
+There is an automated way however to setup the vShield Edge IPsec tunnel without using the Web UI. We have provided a script written in ruby that automates the interaction with the vCloud Director API to correctly setup the VPN endpoint from scratch. Have a look at the [ukcloud-vpn documentation](https://github.com/UKCloud/vpn-on-openstack/wiki/Configuring-vShield-Edge-VPN-Endpoints) for more details.
+
+***
+## Checking the Tunnel Status
+By now, if the configuration of both endpoints match, the IPsec tunnel should already have completed both Phase 1 & 2 negotiations and have established a tunnel. You can check from the `Status > IPsec` menu.
+![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-tunnel-status.png)
