@@ -64,14 +64,6 @@ All being well, you should now be able to browse to [http://localhost/](http://l
 
 Login with username `admin` and if you are using the image provided by UKCloud, the password is set to `Password123#`
 
-### Setup a Static LAN Interface
-Once logged in, the first thing you will want to do is update the LAN interface configuration. While in the image, the interface is configured to use DHCP to bring the instance up for initial configuration, once you start adding static routes to the `internal` subnet in your project, you do not want the LAN interface to receive those routes via the DHCP configuration otherwise it will result in a routing loop and traffic will not be passed across the VPN to the remote network. Click on the `Interfaces > LAN` menu and update the following settings:
-* **IPv4 Configuration Type**: Static IPv4
-* **IPv4 Address**: 192.168.1.254 /24
-* **IPv4 Upstream gateway**: None
-
-Save the Settings to continue.
-
 ### Setup your IPSEC Tunnel
 For the purpose of this example, we are assuming the following tunnel configuration. You will need to substitute your own values accordingly:
 ```
@@ -117,6 +109,13 @@ To add a new rule on the `IPsec` tab, click one of the `Add` buttons and set the
 Save the rule and you should have a screen showing the firewall rules like below:
 ![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-rules.png)
 
+### Configure Static Route for Remote Network
+The last thing to do to configure our OpenStack project to be able to connect to a remote network over the IPsec VPN is to update the `InternetGW` router configuration, adding a static route to redirect traffic for the remote network via the pfSense appliance. This can be done by editing the router in the Horizon UI, specifying the remote network and the `LAN` interface of the pfSense appliance:
+![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/router-add-static-route.png)
+Alternatively, the same static route can be defined using the OpenStack CLI:
+```
+openstack router set --route destination=10.1.1.0/24,gateway=192.168.1.254 InternetGW
+```
 ***
 
 ## Configure the Other Endpoint
