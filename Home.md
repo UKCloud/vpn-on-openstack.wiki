@@ -80,6 +80,7 @@ OpenStack Network          pfSense                           VPN Endpoint       
                        LAN: 192.168.1.254                    LAN: 10.1.1.1
 192.168.1.0/24 <-----> WAN: 172.16.1.XXX     <-------------> WAN: YYY.YYY.YYY.YYY <-----> 10.1.1.0/24
                        Floating IP: XXX.XXX.XXX.XXX
+
 Pre-shared Key: D3v0psD3m0D3v0psD3m0D3v0psD3m0D3v0psD3m0
 ```
 Click on the `VPN > IPsec` menu to take you to the IPsec Tunnels page, then click on the `Add P1` button to start configuring this endpoint of the tunnel.
