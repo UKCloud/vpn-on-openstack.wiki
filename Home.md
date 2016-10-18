@@ -2,7 +2,7 @@
 This repository contains a sample HEAT template and instructions for deploying a VM into your OpenStack project to function as a VPN end-point, allowing secure connections to be made to other projects, vCloud Director VDCs, or back to your own infrastructure in-house.
 
 ***
-These instructions make use of a pfSense Firewall Appliance to provide the IPSEC VPN endpoint. UKCloud provide an image for the pfSense Appliance in the public catalog, however you are welcome to upload your own image if you prefer. These are the steps we used to prepare the public pfSense Appliance image on our Cloud Native Infrastructure.
+These instructions make use of a pfSense Firewall Appliance to provide the IPsec VPN endpoint. UKCloud provide an image for the pfSense Appliance in the public catalog, however you are welcome to upload your own image if you prefer. These are the steps we used to prepare the public pfSense Appliance image on our Cloud Native Infrastructure.
 
 * [Preparing the pfSense Image](https://github.com/UKCloud/vpn-on-openstack/wiki/Prepare-the-Image)
 
@@ -50,7 +50,7 @@ The stack can also be launch through the Horizon Web UI by selecting the pfsense
 ***
 
 ## Further Configuration
-Once the HEAT template has finished deploying your vpn stack, you will need to connect to the pfSense appliance in order to configure the IPSEC Tunnel. While some configuration can be performed through the OpenStack console, or an SSH connection to the appliance, most configuration is via it's web UI. The pfSense UI only listens on it's LAN interface, so it cannot be used directly via the internet-facing floating IP address on it's WAN interface.
+Once the HEAT template has finished deploying your vpn stack, you will need to connect to the pfSense appliance in order to configure the IPsec Tunnel. While some configuration can be performed through the OpenStack console, or an SSH connection to the appliance, most configuration is via it's web UI. The pfSense UI only listens on it's LAN interface, so it cannot be used directly via the internet-facing floating IP address on it's WAN interface.
 
 Connecting to the pfSense UI requires using SSH port forwarding to tunnel a connection through the jumpbox server connected to the internal network, onto the LAN interface of the pfSense appliance. With a command line ssh client, you would typically run:
 ```
@@ -94,7 +94,7 @@ Save the settings. You should now have a IPsec Tunnels page looking like this.
 ![Login Screen](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/pfsense-tunnels.png)
 
 ### pfSense Firewall Settings
-The default firewall rules allow outbound traffic from the `LAN` network. This is sufficient to allow the IPSEC tunnel to be established and to also allow traffic from our `internal` network to be routed across the tunnel, however you need to add a new firewall rule to allow returning traffic from the remote network to be routed back to the `LAN` network.
+The default firewall rules allow outbound traffic from the `LAN` network. This is sufficient to allow the IPsec tunnel to be established and to also allow traffic from our `internal` network to be routed across the tunnel, however you need to add a new firewall rule to allow returning traffic from the remote network to be routed back to the `LAN` network.
 
 Click on the `Firewall > Rules` menu and select the `IPsec` tab. For this example, since we are trusting all traffic from the `LAN` network to the remote network, we will just add a single rule to accept all traffic from the remote network back into the `LAN` network. In your environment, you will probably want to be more specific with your rule definitions.
 
