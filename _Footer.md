@@ -1,0 +1,1 @@
+![ukcloud](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/SKY2094_ukcloud_Secondary_Logo_CMYK.png)
