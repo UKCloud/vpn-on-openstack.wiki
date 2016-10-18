@@ -14,3 +14,5 @@ If you have not already created these resources, we have also provided a sample 
 * using google's public dns server 8.8.8.8
 
 To deploy this template, you can pass the url directly into the OpenStack Horizon UI: https://raw.githubusercontent.com/UKCloud/vpn-on-openstack/master/infrastructure.yaml
+
+![Infrastructure Stack](https://github.com/UKCloud/vpn-on-openstack/raw/master/images/deploy-infrastructure-template.png)
